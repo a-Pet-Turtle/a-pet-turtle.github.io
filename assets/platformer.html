@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Platformer</title>
+<style>
+  /* Single-file embeddable widget. Fills its iframe/container and stays pixelated. */
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #141414;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    outline: none;
+    cursor: pointer;
+    background: #141414;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  "use strict";
+
+  // --- Colors (easy to customize) ---
+  const COLORS = {
+    bg: "#a8c64e",      // background / empty space
+    fg: "#3c412c",      // pixels, text, sprites (monochrome "on" color)
+    overlay: "rgba(20,20,20,0.72)" // pause/win overlay tint
+  };
+
+  // --- Built-in spritesheets: 1 = pixel on, 0 = pixel off ---
+  const SPRITES = {
+    player: [
+      "00111000",
+      "01000100",
+      "01010100",
+      "00111000",
+      "00111000",
+      "01000100",
+      "01000100",
+      "10000010"
+    ],
+    player_run: [
+      "00111000",
+      "01000100",
+      "01010100",
+      "00111000",
+      "01111100",
+      "00101000",
+      "01000100",
+      "10000010"
+    ],
+    brick: [
+      "11101111",
+      "11101111",
+      "11101111",
+      "00000000",
+      "11110111",
+      "11110111",
+      "11110111",
+      "00000000"
+    ],
+    coin: [
+      "00000000",
+      "00111100",
+      "01000010",
+      "01011010",
+      "01011010",
+      "01000010",
+      "00111100",
+      "00000000"
+    ],
+    goal: [
+      "01000000",
+      "01110000",
+      "01111100",
+      "01110000",
+      "01000000",
+      "01000000",
+      "01000000",
+      "01110000"
+    ]
+  };
+
+  // --- Tiny bitmap font: 1 = pixel on, 0 = pixel off (3x5 per glyph) ---
+  // Used for crisp, readable text at the canvas's native resolution.
+  const FONT = {
+    "A": ["010","101","111","101","101"],
+    "C": ["011","100","100","100","011"],
+    "D": ["110","101","101","101","110"],
+    "E": ["111","100","110","100","111"],
+    "G": ["011","100","101","101","011"],
+    "I": ["111","010","010","010","111"],
+    "J": ["001","001","001","101","010"],
+    "K": ["101","101","110","101","101"],
+    "L": ["100","100","100","100","111"],
+    "M": ["101","111","111","101","101"],
+    "N": ["101","111","111","111","101"],
+    "O": ["010","101","101","101","010"],
+    "P": ["110","101","110","100","100"],
+    "R": ["110","101","110","101","101"],
+    "S": ["011","100","010","001","110"],
+    "T": ["111","010","010","010","010"],
+    "U": ["101","101","101","101","011"],
+    "V": ["101","101","101","101","010"],
+    "W": ["101","101","111","111","101"],
+    "Y": ["101","101","010","010","010"],
+    " ": ["000","000","000","000","000"],
+    "0": ["111","101","101","101","111"],
+    "1": ["010","110","010","010","111"],
+    "2": ["110","001","010","100","111"],
+    "3": ["110","001","010","001","110"],
+    "4": ["101","101","111","001","001"],
+    "5": ["111","100","110","001","110"],
+    "6": ["011","100","111","101","111"],
+    "7": ["111","001","010","010","010"],
+    "8": ["111","101","111","101","111"],
+    "9": ["111","101","111","001","110"],
+    "/": ["001","001","010","100","100"],
+    "!": ["010","010","010","000","010"]
+  };
+
+  // --- Tile map ---
+  // # = solid brick, P = player start, C = coin, G = goal, . = empty
+  const LEVEL = [
+    "........................",
+    "........................",
+    ".....................G..",
+    "..............C....####.",
+    "............####........",
+    ".........C..........C...",
+    ".......####.......####..",
+    "................C.......",
+    "....C.........####......",
+    "..####..................",
+    "........C.......C.......",
+    "......####...####...##..",
+    "................##......",
+    "P...C.....C..........C..",
+    "#############...########",
+    "#############...########"
+  ];
+
+  const TILE = 8;
+  const COLS = LEVEL[0].length;
+  const ROWS = LEVEL.length;
+  const W = COLS * TILE; // 192
+  const H = ROWS * TILE; // 128
+
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  canvas.width = W;
+  canvas.height = H;
+  canvas.tabIndex = 0; // make canvas focusable for keyboard input
+
+  // Sync page/canvas background with the configurable palette.
+  document.body.style.background = COLORS.bg;
+  canvas.style.background = COLORS.bg;
+
+  // --- Input / focus state ---
+  let focused = false;
+  const keys = Object.create(null);
+
+  function isControlKey(code) {
+    return code === 37 || code === 38 || code === 39 || code === 40 || code === 32;
+  }
+
+  canvas.addEventListener("pointerdown", () => {
+    // When the player has won, clicking restarts the level.
+    if (win && winTimer > 20) {
+      reset();
+    }
+    canvas.focus();
+  });
+
+  canvas.addEventListener("focus", () => {
+    focused = true;
+  });
+
+  canvas.addEventListener("blur", () => {
+    focused = false;
+    // Release keys on blur so nothing gets stuck and arrow keys return to the page.
+    for (const k in keys) keys[k] = false;
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (!focused) return; // only capture keys while the widget is focused
+    if (isControlKey(e.keyCode)) {
+      e.preventDefault(); // take control of arrow keys / space while focused
+      keys[e.keyCode] = true;
+    }
+  }, { passive: false });
+
+  window.addEventListener("keyup", (e) => {
+    if (!focused) return;
+    if (isControlKey(e.keyCode)) {
+      e.preventDefault();
+      keys[e.keyCode] = false;
+    }
+  }, { passive: false });
+
+  // --- Helpers ---
+  function cloneMap() {
+    return LEVEL.map(row => row.split(""));
+  }
+
+  function findChar(map, ch) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (map[r][c] === ch) return { c, r };
+      }
+    }
+    return null;
+  }
+
+  function tileAt(map, px, py) {
+    const c = Math.floor(px / TILE);
+    const r = Math.floor(py / TILE);
+    if (r < 0 || c < 0 || c >= COLS) return "#"; // sides/top = solid
+    if (r >= ROWS) return "."; // below map = empty (so holes can kill you)
+    return map[r][c];
+  }
+
+  function isSolid(ch) {
+    return ch === "#";
+  }
+
+  function rectHitsSolid(map, x, y, w, h) {
+    // Check corners/edges within the rectangle.
+    const points = [
+      [x, y],
+      [x + w - 1, y],
+      [x, y + h - 1],
+      [x + w - 1, y + h - 1],
+      [x + w / 2, y],
+      [x + w / 2, y + h - 1],
+      [x, y + h / 2],
+      [x + w - 1, y + h / 2]
+    ];
+    for (const [px, py] of points) {
+      if (isSolid(tileAt(map, px, py))) return true;
+    }
+    return false;
+  }
+
+  function drawSprite(sprite, x, y) {
+    ctx.fillStyle = COLORS.fg;
+    for (let row = 0; row < sprite.length; row++) {
+      const line = sprite[row];
+      for (let col = 0; col < line.length; col++) {
+        if (line[col] === "1") {
+          ctx.fillRect(x + col, y + row, 1, 1);
+        }
+      }
+    }
+  }
+
+  function drawText(text, x, y, scale) {
+    scale = scale || 1;
+    ctx.fillStyle = COLORS.fg;
+    let cx = x;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i].toUpperCase();
+      const glyph = FONT[ch] || FONT[" "];
+      for (let row = 0; row < glyph.length; row++) {
+        const line = glyph[row];
+        for (let col = 0; col < line.length; col++) {
+          if (line[col] === "1") {
+            ctx.fillRect(cx + col * scale, y + row * scale, scale, scale);
+          }
+        }
+      }
+      cx += (glyph[0].length + 1) * scale; // glyph width + 1px spacing
+    }
+  }
+
+  function textWidth(text, scale) {
+    scale = scale || 1;
+    let w = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i].toUpperCase();
+      const glyph = FONT[ch] || FONT[" "];
+      w += (glyph[0].length + 1) * scale;
+    }
+    return Math.max(0, w - scale); // trim trailing spacing
+  }
+
+  function drawTextCentered(text, y, scale) {
+    const tw = textWidth(text, scale);
+    drawText(text, Math.round((W - tw) / 2), Math.round(y), scale);
+  }
+
+  function drawTextBox(lines, centerY) {
+    // Compute box size from lines: [{text, scale}]
+    let maxW = 0;
+    let totalH = 0;
+    const padX = 4;
+    const padY = 3;
+    const gap = 3;
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      const tw = textWidth(l.text, l.scale);
+      if (tw > maxW) maxW = tw;
+      totalH += l.scale * 5; // glyph height is 5
+      if (i < lines.length - 1) totalH += gap;
+    }
+    const boxW = maxW + padX * 2;
+    const boxH = totalH + padY * 2;
+    const boxX = Math.round((W - boxW) / 2);
+    const boxY = Math.round(centerY - boxH / 2);
+
+    // Box background with a 1px foreground border for contrast.
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.fillStyle = COLORS.fg;
+    ctx.fillRect(boxX, boxY, boxW, 1);
+    ctx.fillRect(boxX, boxY + boxH - 1, boxW, 1);
+    ctx.fillRect(boxX, boxY, 1, boxH);
+    ctx.fillRect(boxX + boxW - 1, boxY, 1, boxH);
+
+    // Draw lines.
+    let ly = boxY + padY;
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      drawTextCentered(l.text, ly, l.scale);
+      ly += l.scale * 5 + gap;
+    }
+  }
+
+  // --- Game state ---
+  let map, player, win, winTimer, frame;
+
+  function reset() {
+    map = cloneMap();
+    const start = findChar(map, "P") || { c: 1, r: 1 };
+    // Replace markers with empty space in the playable map.
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (map[r][c] === "P") map[r][c] = ".";
+      }
+    }
+    player = {
+      x: start.c * TILE + 1,
+      y: start.r * TILE,
+      w: 6,
+      h: 8,
+      vx: 0,
+      vy: 0,
+      onGround: false,
+      dir: 1,
+      coins: 0
+    };
+    win = false;
+    winTimer = 0;
+    frame = 0;
+  }
+
+  function totalCoins() {
+    let n = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (LEVEL[r][c] === "C") n++;
+    return n;
+  }
+  const COIN_TOTAL = totalCoins();
+
+  function collectAt(px, py) {
+    const c = Math.floor(px / TILE);
+    const r = Math.floor(py / TILE);
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+    if (map[r][c] === "C") {
+      map[r][c] = ".";
+      player.coins += 1;
+    } else if (map[r][c] === "G") {
+      win = true;
+      winTimer = 0;
+    }
+  }
+
+  function update() {
+    frame++;
+
+    if (win) {
+      winTimer++;
+      // After winning, the player must click the widget to restart.
+      return;
+    }
+
+    const left = !!keys[37];
+    const right = !!keys[39];
+    const jump = !!keys[38] || !!keys[32];
+
+    // Horizontal movement.
+    const speed = 1.2;
+    if (left && !right) { player.vx = -speed; player.dir = -1; }
+    else if (right && !left) { player.vx = speed; player.dir = 1; }
+    else { player.vx = 0; }
+
+    // Jump.
+    if (jump && player.onGround) {
+      player.vy = -3.9;
+      player.onGround = false;
+    }
+
+    // Gravity.
+    player.vy += 0.22;
+    if (player.vy > 3.2) player.vy = 3.2;
+
+    // Horizontal collision.
+    let nx = player.x + player.vx;
+    if (!rectHitsSolid(map, nx, player.y, player.w, player.h)) {
+      player.x = nx;
+    } else {
+      // Nudge out.
+      const step = Math.sign(player.vx) || 1;
+      while (!rectHitsSolid(map, player.x + step, player.y, player.w, player.h)) {
+        player.x += step;
+      }
+      player.vx = 0;
+    }
+
+    // Vertical collision.
+    let ny = player.y + player.vy;
+    if (!rectHitsSolid(map, player.x, ny, player.w, player.h)) {
+      player.y = ny;
+      player.onGround = false;
+    } else {
+      const step = Math.sign(player.vy) || 1;
+      while (!rectHitsSolid(map, player.x, player.y + step, player.w, player.h)) {
+        player.y += step;
+      }
+      if (player.vy > 0) player.onGround = true;
+      player.vy = 0;
+    }
+
+    // Keep in bounds horizontally.
+    if (player.x < 0) player.x = 0;
+    if (player.x + player.w > W) player.x = W - player.w;
+
+    // Fell into a hole / off the world: kill and restart.
+    if (player.y > H) {
+      reset();
+      return;
+    }
+
+    // Collect coins / reach goal (check a few points on the player).
+    const checkPts = [
+      [player.x + 1, player.y + 1],
+      [player.x + player.w - 2, player.y + 1],
+      [player.x + 1, player.y + player.h - 2],
+      [player.x + player.w - 2, player.y + player.h - 2]
+    ];
+    for (const [px, py] of checkPts) collectAt(px, py);
+  }
+
+  function draw() {
+    // Clear.
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw tiles.
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const ch = map[r][c];
+        const x = c * TILE;
+        const y = r * TILE;
+        if (ch === "#") {
+          drawSprite(SPRITES.brick, x, y);
+        } else if (ch === "C") {
+          // Simple bob animation.
+          const bob = (Math.sin((frame + c * 7 + r * 3) * 0.12) > 0) ? 0 : -1;
+          drawSprite(SPRITES.coin, x, y + bob);
+        } else if (ch === "G") {
+          drawSprite(SPRITES.goal, x, y);
+        }
+      }
+    }
+
+    // Draw player (flip horizontally by drawing mirrored when facing left).
+    const moving = Math.abs(player.vx) > 0.1 && player.onGround;
+    const sprite = moving && Math.floor(frame / 8) % 2 === 0 ? SPRITES.player_run : SPRITES.player;
+    drawPlayer(sprite, Math.round(player.x), Math.round(player.y), player.dir);
+
+    // HUD (top-left) with a small backing strip for readability.
+    const hud = "COINS " + player.coins + "/" + COIN_TOTAL;
+    const hudW = textWidth(hud, 1) + 4;
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(1, 1, hudW, 7);
+    drawText(hud, 3, 2, 1);
+
+    // Focus / pause overlay.
+    if (!focused) {
+      ctx.fillStyle = COLORS.overlay;
+      ctx.fillRect(0, 0, W, H);
+      drawTextBox([
+        { text: "CLICK TO PLAY", scale: 2 },
+        { text: "ARROWS MOVE   UP JUMP", scale: 1 }
+      ], H / 2);
+    }
+
+    // Win overlay.
+    if (win) {
+      ctx.fillStyle = COLORS.overlay;
+      ctx.fillRect(0, 0, W, H);
+      drawTextBox([
+        { text: "YOU WIN!", scale: 2 },
+        { text: "CLICK TO RESTART", scale: 1 }
+      ], H / 2);
+    }
+  }
+
+  function drawPlayer(sprite, x, y, dir) {
+    ctx.fillStyle = COLORS.fg;
+    for (let row = 0; row < sprite.length; row++) {
+      const line = sprite[row];
+      for (let col = 0; col < line.length; col++) {
+        if (line[col] === "1") {
+          const px = dir === 1 ? (x + col) : (x + (sprite[0].length - 1 - col));
+          ctx.fillRect(px, y + row, 1, 1);
+        }
+      }
+    }
+  }
+
+  // --- Main loop ---
+  function loop() {
+    // Only update game logic when focused (pauses on click-out / blur).
+    if (focused) update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  reset();
+  // Draw once so the first frame shows even before focus.
+  draw();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

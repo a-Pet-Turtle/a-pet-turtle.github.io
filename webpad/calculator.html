@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        /* 1. Global Reset & Box Model */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 2. Theme System (Black, White, Heavy Borders) */
+        :root {
+            --bg: #ffffff;
+            --text: #000000;
+            --gray-bg: #eeeeee;
+            --border-thickness: 2px;
+            --border: var(--border-thickness) solid var(--text);
+            --font-kindle: monospace;
+        }
+
+        /* 3. Page Layout Defaults */
+        html, body {
+            height: 100%;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-kindle);
+        }
+
+        /* 4. Top Navigation Bar */
+        .nav-bar {
+            height: 40px;
+            border-bottom: var(--border);
+            background-color: var(--gray-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .nav-btn {
+            border: var(--border);
+            background-color: var(--bg);
+            padding: 4px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .nav-btn:active {
+            background-color: var(--gray-bg);
+        }
+
+        /* 5. Typography */
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            border-bottom: var(--border);
+            padding-bottom: 10px;
+            margin: 20px 0 15px 0;
+        }
+
+        p {
+            margin: 0 15px 15px 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            text-align: center;
+            color: #666;
+        }
+
+        /* 6. Calculator Container */
+        .calc-container {
+            max-width: 320px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* 7. Calculator Screen Display */
+        #display {
+            width: 100%;
+            height: 50px;
+            border: var(--border);
+            margin-bottom: 15px;
+            padding: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: right;
+            background-color: var(--bg);
+        }
+
+        /* 8. Grid Layout for Buttons */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        /* 9. Interactive Calculator Buttons */
+        .calc-btn {
+            border: var(--border);
+            background-color: var(--bg);
+            padding: 15px 0;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .calc-btn:active {
+            background-color: var(--gray-bg);
+        }
+
+        .double-width {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">&lt; HOME</a>
+    </div>
+
+    <h1>CALCULATOR</h1>
+    <p>Tap buttons slowly to allow the e-ink screen to refresh.</p>
+
+    <div class="calc-container">
+        <!-- Display output screen -->
+        <input type="text" id="display" readonly value="0">
+
+        <!-- Grid layout keys mapped directly to custom click functions -->
+        <div class="calc-grid">
+            <button class="calc-btn double-width" onclick="clearDisplay()">C</button>
+            <button class="calc-btn" onclick="appendOperator('/')">/</button>
+            <button class="calc-btn" onclick="appendOperator('*')">*</button>
+
+            <button class="calc-btn" onclick="appendNumber('7')">7</button>
+            <button class="calc-btn" onclick="appendNumber('8')">8</button>
+            <button class="calc-btn" onclick="appendNumber('9')">9</button>
+            <button class="calc-btn" onclick="appendOperator('-')">-</button>
+
+            <button class="calc-btn" onclick="appendNumber('4')">4</button>
+            <button class="calc-btn" onclick="appendNumber('5')">5</button>
+            <button class="calc-btn" onclick="appendNumber('6')">6</button>
+            <button class="calc-btn" onclick="appendOperator('+')">+</button>
+
+            <button class="calc-btn" onclick="appendNumber('1')">1</button>
+            <button class="calc-btn" onclick="appendNumber('2')">2</button>
+            <button class="calc-btn" onclick="appendNumber('3')">3</button>
+            <button class="calc-btn" onclick="calculateResult()">=</button>
+
+            <button class="calc-btn double-width" onclick="appendNumber('0')">0</button>
+            <button class="calc-btn" onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        let currentInput = '0';
+        let shouldReset = false;
+
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (currentInput === '0' && num !== '.' || shouldReset) {
+                currentInput = num;
+                shouldReset = false;
+            } else {
+                // Prevent duplicate decimals
+                if (num === '.' && currentInput.includes('.')) return;
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            shouldReset = false;
+            const lastChar = currentInput.slice(-1);
+            // Replace old operator if clicked twice to avoid runtime parse crashes
+            if (['+', '-', '*', '/'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function calculateResult() {
+            try {
+                // Safely evaluate math expression strings using a basic math parser pattern
+                // Validates string contains only digits, decimal points, and clear basic operators
+                if (/^[0-9.+\-*/\s]+$/.test(currentInput)) {
+                    let result = Function('"use strict";return (' + currentInput + ')')();
+                    // Fix long floating point decimals
+                    if (result.toString().includes('.')) {
+                        result = parseFloat(result.toFixed(4));
+                    }
+                    currentInput = result.toString();
+                } else {
+                    currentInput = 'Error';
+                }
+            } catch (e) {
+                currentInput = 'Error';
+            }
+            shouldReset = true;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>

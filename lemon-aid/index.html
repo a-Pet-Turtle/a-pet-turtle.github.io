@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Lemon-Aid</title>
+        <link rel="stylesheet" href="lemonade.css">
+    </head>
+    <body>
+        <header>
+            <img src="header-image.png" width="100%"">
+        </header>
+        <div>
+            <p><b>No,  we  don't  sell  grapes.</b></p>
+            <p>We are <i>Lemon-AID</i>!</p>
+            <p>We are a small group of kids who run a lemonade stand outside of<b>Longwood Elementary School</b> on <b>Bruce Lane</b>.</p>
+            <p>Below are our opening times. Important note about opening times: Some days we may be open longer, and some days open shorter. Some days, we might not be open at all.</p>
+            <p></p>
+            <p>Opening times:</p>
+            <table>
+                <tr>
+                    <th>Day</th>
+                    <th>Open?</th>
+                    <th>Times</th>
+                </tr>
+                <tr>
+                    <td>Monday</td>
+                    <td>No</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Tuesday</td>
+                    <td>Yes</td>
+                    <td>12 pm - 3/5 pm</td>
+                </tr>
+                <tr>
+                    <td>Wednesday</td>
+                    <td>No</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Thursday</td>
+                    <td>Yes</td>
+                    <td>12 pm - 3/5 pm</td>
+                </tr>
+                <tr>
+                    <td>Friday</td>
+                    <td>No</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Saturday</td>
+                    <td>No</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Sunday</td>
+                    <td>No</td>
+                    <td></td>
+                </tr>
+            </table>
+        </div>
+        <footer>
+            <p>© Lemon-Aid 2026</p>
+            <p class="detail">Made  by  humans,  for  humans.  StarShot  Studios.</p>
+        </footer>
+
+        <dialog id="welcomePopup">
+            <h2 class="popup">Hey!</h2>
+            <p class="popup">Thanks for your support throughout the Summer! We are starting school again, and that means that we are closed for now. <br>Don't worry though! We plan on opening again next Summer.</p>
+    
+            <form method="dialog">
+                <button class="popup">Got it, close</button>
+            </form>
+        </dialog>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const popup = document.getElementById("welcomePopup");
+                popup.showModal(); 
+            });
+        </script>
+
+    </body>
+</html>

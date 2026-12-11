@@ -1,0 +1,83 @@
+@font-face {
+    font-family: 'Untitled1';
+    src: url('/assets/Untitled1.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    background-color: #2ca33b;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-size: 36px;
+}
+
+header {
+    width: 100%;
+}
+
+header img {
+    display: block;
+    width: 100%;
+    height: auto; 
+}
+
+div {
+    font-family: 'Untitled1', sans-serif;
+}
+
+footer {
+    font-family: Arial, sans-serif;
+}
+
+.detail {
+    font-size: small;
+}
+
+table {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border: 4px solid #010101;
+    border-radius: 6px;
+}
+
+th {
+    background-color: #5597ff;
+    color: #010101;
+    font-weight: bold;
+}
+
+td {
+    background-color: #ae4b14;
+}
+
+dialog {
+  border: none;
+  background: transparent;
+  background-image: url('popup.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  width: 805px;  
+  height: 735px; 
+  padding: 80px 60px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+
+    .popup {
+        font-family: 'Untitled1', sans-serif;
+        text-align: center;
+        font-size: 36px;
+    }

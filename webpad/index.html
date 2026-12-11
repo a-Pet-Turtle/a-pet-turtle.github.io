@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body, html { margin: 0; padding: 20px; background: #fff; font-family: monospace; }
+        h1 { text-align: center; font-size: 24px; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
+        .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 600px; margin: 0 auto; }
+        .grid-item { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #000; padding: 15px; text-decoration: none; color: #000; background: #fff; border-radius: 4px; }
+        .grid-item:active { background: #eee; }
+        .grid-item img { width: 80px; height: 80px; border: 1px dashed #000; margin-bottom: 10px; object-fit: cover; }
+        .grid-item span { font-size: 16px; font-weight: bold; }
+    </style>
+    <title>Webpad</title>
+</head>
+<body>
+
+    <h1>Webpad</h1>
+
+    <div class="grid-container">
+        <!-- NOTEPAD -->
+        <a href="notes.html" class="grid-item">
+            <img src="notepad.png" alt="[Icon]">
+            <span>Notepad</span>
+        </a>
+
+        <br>
+
+        <!-- SKETCHPAD -->
+        <a href="sketchpad.html" class="grid-item">
+            <img src="sketchpad.png" alt="[Icon]">
+            <span>Sketchpad</span>
+        </a>
+
+        <br>
+
+        <!-- Calculator -->
+        <a href="calculator.html" class="grid-item">
+            <img src="calculator.png" alt="[Icon]">
+            <span>Calculator</span>
+        </a>
+
+        <br>
+
+        <!-- ABOUT -->
+        <a href="about.html" class="grid-item">
+            <img src="about.png" alt="[Icon]">
+            <span>About</span>
+        </a>
+    </div>
+
+</body>
+</html>

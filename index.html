@@ -1,149 +1,269 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="a_Pet_Turtle personal site with projects, AI experiments, and creative builds.">
-  <title>a_Pet_Turtle</title>
-  <link rel="icon" type="image/png" href="/imgs/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>a_Pet_Turtle</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="main.js" defer></script>
 </head>
+
 <body>
-  <canvas id="c" aria-hidden="true"></canvas>
 
-  <div class="page-container">
-    <header class="hero">
-      <iframe
-        src="badge.html"
-        width="100%"
-        height="160"
-        frameborder="0"
-        scrolling="no"
-        class="hero-badge"
-        title="Site badge">
-      </iframe>
+<header class="navbar">
+    <a href="#" class="logo">a_Pet<span>_Turtle</span></a>
 
-      <div class="hero-copy">
-        <p class="section-label">// welcome</p>
-        <p class="tagline">This is a small personal site for projects, AI experiments, and vibe coding. I like to make start overcomplicated projects for something that nobody will ever use.</p>
-        
-      </div>
-     </header>
+    <nav>
+        <a href="#projects">PROJECTS</a>
+        <a href="#about">ABOUT</a>
+        <a href="https://github.com/a-pet-turtle" target="_blank"
+           rel="noopener noreferrer">GITHUB ↗</a>
+        <button id="theme-toggle" class="btn theme-toggle" type="button" aria-pressed="false">DARK MODE</button>
+    </nav>
+</header>
 
-    <hr class="divider">
+<main class="container">
 
-          <section class="section-card about">
-        <p class="section-label">// about</p>
-        <p>Hi! I like to code. A lot.</p>
-        <p>So much so to the point where whever somebody sees me with a laptop, they just <i>assume</i> I'm coding. Even if I'm not! (I usually am though :)</p>
-        <div class="badge-row">
-          <span class="badge badge-green">Programmer</span>
-          <span class="badge badge-teal">AI Orchestrator</span>
-          <span class="badge badge-green">GitHub</span>
-          <span class="badge badge-teal">Calculator Nerd</span>
+    <!-- INTRODUCTION -->
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="tag">YAYAYAYAYAYAYYAYAYAYAYAYAYYAYAYAYAYAYAYAYAYAYYAYAYAYAYAYAYAYAYYAYAY</span>
+
+            <iframe
+                src="./assets/badge.html"
+                width=100%
+                height=20%
+                style="border: none; margin-top: 40px;"
+                title="Hello, World!">
+            </iframe>
+
+            <p>
+                Hi! I like to code. A lot.<br>
+                So much so to the point where whever somebody sees me with a laptop, they just assume I'm coding. Even if I'm not! (I usually am though :)
+            </p>
+
+            <a href="#projects" class="btn btn-yellow">
+                EXPLORE MY STUFF →
+            </a>
         </div>
-      </section>
 
-      <section class="section-card">
-        <p class="section-label">// strange world</p>
-        <p>We live in a strange world, that's for sure. But have you noticed the truly weird things about it?</p>
-        <p>Like, why do we drive on parkways and park on driveways? Why is the word 'abbreviated' so long? Why do we say 'sleep like a baby' when babies wake up every two hours crying?</p>
-        <a href="strange-world/index.html" target="_blank" rel="noopener noreferrer">Explore Strange World</a>
-        <br>
-        <p class="section-label">// cyberdeck</p>
-        <p>Does it count as a cyberdeck? The world will never know.</p>
-        <a href="cyberdeck/index.html">Find out for yourself.</a>
-      </section>
+        <div class="hero-art">
+            <div class="hero-sticker pop-container">
+                <div class="sticker pop"><iframe src="./assets/platformer.html" width="300px" height="200px" style="border: none;"></iframe></div>
+            </div>
+            <span class="art-label"><p>Pixel Platformer</p></span>
+        </div>
+    </section>
 
-      <section class="section-card projects-section">
-        <p class="section-label">// projects</p>
-        <h2>current work</h2>
-        <table class="proj-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Project</th>
-              <th>GitHub Site</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>01</td>
-              <td><a href="https://github.com/a-Pet-Turtle/clay" target="_blank" rel="noopener noreferrer">Clay</a></td>
-              <td><a href="https://a-pet-turtle.github.io/clay" target="_blank" rel="noopener noreferrer">Clay</a></td>
-            </tr>
-            <tr>
-              <td>02</td>
-              <td><a href="https://github.com/a-Pet-Turtle/Ultimatris" target="_blank" rel="noopener noreferrer">Ultimatris</a></td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td>03</td>
-              <td><a href="https://github.com/a-Pet-Turtle/Agam_OS_for_UNO" target="_blank" rel="noopener noreferrer">Ag@mOS_UNO</a></td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td>04</td>
-              <td><a href="https://github.com/a-Pet-Turtle/polysmash" target="_blank" rel="noopener noreferrer">Polysmash</a></td>
-              <td><a href="https://a-pet-turtle.github.io/polysmash" target="_blank" rel="noopener noreferrer">Polysmash</a></td>
-            </tr>
-            <tr>
-              <td>05</td>
-              <td><a href="https://github.com/a-Pet-Turtle/reader" target="_blank" rel="noopener noreferrer">Reader Librairy</a></td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td>06</td>
-              <td><a href="https://github.com/a-Pet-Turtle/AL15" target="_blank" rel="noopener noreferrer">AL15 Laptop</a></td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td>07</td>
-              <td><a href="https://github.com/a-Pet-Turtle/netdog" target="_blank" rel="noopener noreferrer">Netdog LAN Chat</a></td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td>08</td>
-              <td><a href="https://github.com/a-Pet-Turtle/Dumb-OS" target="_blank" rel="noopener noreferrer">Dumb OS (DOS)</a></td>
-              <td><a href="https://a-pet-turtle.github.io/Dumb-OS" target="_blank" rel="noopener noreferrer">Dumb OS</a></td>
-            </tr>
-            <tr>
-              <td>09</td>
-              <td><a href="https://github.com/a-Pet-Turtle/Worlds-Smallest-Sandbox" target="_blank" rel="noopener noreferrer">Worlds Smallest Sandbox</a></td>
-              <td>—</td>
-            </tr>
-            <tr>
-              <td>...</td>
-              <td><span class="soon">More coming soon...</span></td>
-              <td>—</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
 
-      <section class="section-card about-teal">
-        <p class="section-label">// about this site</p>
-        <p>The stylesheet and 3D banner for this site were created by Claude. The 3D turtle emoji was made by me in <a href="https://a-pet-turtle.github.io/clay" target="_blank" rel="noopener noreferrer">Clay</a>. The structure and content are mostly my work.</p>
-        <p>This site also includes some interactive effects:</p>
-        <ol>
-          <li>A grid background with moving particle lines.</li>
-          <li>A mouse trail and burst effect on click.</li>
-          <li>A 3D title banner that responds to mouse movement.</li>
-        </ol>
-        <br>
-        <p class="section-label">// important note about the future of the site</p>
-        <p>Woah! The github repo and official site don't match!<br>Yeah... I havnt been updating the site latley. Also, the mobile interface is broken- in the sense that I never made one... So... I'm re-doing the site. I'll upload the last things to the repo before the change. Git can handle that, right? Anyways, there wont be fun physics in the new version, because I don't know how to use toggle switches... Yet. I might bring it back? I'm not quite sure. First things first though: make the site less slow...</p>
-      </section>
-    </main>
+    <!-- PROJECTS -->
 
-    <footer>
-      <p><a href="https://github.com/a-Pet-Turtle" target="_blank" rel="noopener noreferrer">github.com/a_Pet_Turtle</a> · This site was built by yours truly.</p>
-    </footer>
-  </div>
+    <section id="projects">
 
-  <script src="script.js" defer></script>
+        <div class="section-heading">
+            <span class="tag">Cool stuff_</span>
+            <h2>MY PROJECTS_</h2>
+        </div>
+
+        <div class="project-grid">
+
+            <!-- STRANGE WORLD -->
+
+            <a href="strange-world/index.html"
+               class="project-card green">
+
+                <div class="project-image">
+                    <img src="./strange-world/icon.png"
+                         class="pop"
+                         alt="Strange World bunny artwork">
+                </div>
+
+                <span class="project-number">01</span>
+
+                <h3>STRANGE WORLD</h3>
+
+                <p>
+                    We live in a strange world, that's for sure. But have you noticed the truly weird things about it?<br>Like, why do we drive on parkways and park on driveways? Why is the word 'abbreviated' so long? Why do we say 'sleep like a baby' when babies wake up every two hours crying?<br>
+                    Oh, also, you should know that it likley has nothing to do with any of that. Oops, there's bunnies now.
+                </p>
+
+                <span class="card-link">Good luck! →</span>
+            </a>
+
+
+            <!-- POLYSMASH -->
+
+            <a href="a-pet-turtle.github.io/polysmash"
+               class="project-card blue">
+
+                <div class="project-image">
+                    <span class="pop">
+                        <img src="assets/polysmash.png"
+                            class="pop"
+                            alt="Woah! Polygons! You are a polygon! I hope your browser isn't slow!!!">
+                        </span>
+                </div>
+
+                <span class="project-number">02 / PROJECT</span>
+
+                <h3>POLYSMASH</h3>
+
+                <p>
+                    Ever wondered what it would be like to smash evil shapes? CL!CK H3R3 4 M0R3 FU#NNNN!!!
+                </p>
+
+                <span class="card-link">PLAY →</span>
+            </a>
+
+
+            <!-- CLAY -->
+
+            <a href="https://a-pet-turtle.github.io/clay"
+               class="project-card yellow">
+
+                <div class="project-image">
+                    <img src="assets/clay.png"
+                         class="pop"
+                         alt="Un-box that box!">
+                </div>
+
+                <span class="project-number">03 / PROJECT</span>
+
+                <h3>CLAY</h3>
+
+                <p>
+                    Aah, yes. The site you use if you want to create a 3D model from 6 images. Cool.
+                </p>
+
+                <span class="card-link">TAKE A LOOK →</span>
+            </a>
+
+
+            <!-- GITHUB -->
+
+            <a href="https://github.com/a-pet-turtle"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="project-card pink">
+
+                <div class="project-image github-art">
+                    <span class="pop github-symbol"><img src="./assets/my-github.png" class="pop" alt="Ha! I drew on it!"></span>
+                </div>
+
+                <span class="project-number">04 / CODE</span>
+
+                <h3>GITHUB</h3>
+
+                <p>
+                    Want a more complete version of my site? A.K.A. a visual representation a folder on a server somewhere? 
+                </p>
+
+                <span class="card-link">VIEW GITHUB ↗</span>
+            </a>
+
+            <!-- Solaris -->
+
+            <a href="https://github.com/a-pet-turtle/Solaris"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="project-card blue">
+
+                <div class="project-image">`
+                    <span class="pop"><img src="./assets/Solaris.png" class="pop" alt="Fly at da space!"></span>
+                </div>
+
+                <span class="project-number">05 / GAME</span>
+
+                <h3>Solaris</h3>
+
+                <p>
+                    Ever wanted to fly into a blob? You can do that in Solaris! Ever wanted to go so fast, the solar system can't render? You can do that in Solaris! Ever wanted to fly into a blob so fast, the solar system can't render? You can do that in Solaris! Ever wanted to fly into a blob so fast, the solar system can't render, and then crash into a planet? You can do that in Solaris! Ever wanted to fly into a blob so fast, the solar system can't render, and then crash into a planet, and then explode? You can do that in Solaris! Ever wanted to fly into a blob so fast, the solar system can't render, and then crash into a planet, and then explode, and then Teleport? You can do that in Solaris!<br>Okay. You get the idea. This game is written in Pygame (and Python, of course).
+                </p>
+
+                <span class="card-link">VIEW GITHUB ↗</span>
+            </a>
+
+            <!-- reader -->
+
+            <a href="https://github.com/a-pet-turtle/reader"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="project-card green">
+
+                <div class="project-image">`
+                    <span class="pop"><img src="./assets/reader.png" class="pop" alt="reader"></span>
+                </div>
+
+                <span class="project-number">06 / LIBRARY</span>
+
+                <h3>Reader</h3>
+
+                <p>
+                    A simple Python library for simplifying tasks I'm too lazy to do manually.<br>For example, if you wanted to pull the source code of a website, you could learn requests or urllib or sockets, or you could just use Reader. It has a few other features too, like saving files and reading files<br>It's even got a cool looking header in the readme!. This library is most notably used in one of my projects, Dumb OS. It is a required library. It's pretty cool though, and written in Python!
+                </p>
+
+                <span class="card-link">VIEW GITHUB ↗</span>
+            </a>
+
+            <!-- Dumb OS -->
+
+            <a href="https://github.com/a-pet-turtle/Dumb-OS"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="project-card green">
+
+                <div class="project-image">`
+                    <span class="pop"><img src="./assets/dumb-os.png" class="pop" alt="Dumb OS"></span>
+                </div>
+
+                <span class="project-number">06 / LIBRARY</span>
+
+                <h3>Dumb OS</h3>
+
+                <p>
+                    An Operating Shell so dumb, you can't stop using it.
+                </p>
+
+                <span class="card-link">MORE ↗</span>
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- ABOUT -->
+
+    <section id="about" class="about">
+
+        <span class="tag">Something is off..._</span>
+
+        <h2>Woah! The site looks different!</h2>
+
+        <p>
+            Yep. As promised.<br>
+            The old site was not mobile friendly. Or fast. But it sure looked cool! Anyways, that interactive hacker theme needed to go. So, I thought I'd try something new... Welcome to Neo Brutalism!<br>
+            It looks cool and colorful... and... ITS FAST!<br>
+            It's still a work in progress, so it's going to look pretty plain... For now.<br>
+            Anyways, you can view the old site by clicking the button below. It wont open in a new tab, so you'll need to be okay with parting with the site.
+        </p>
+
+        <a href="./legacy/index.html" class="btn btn-pink">
+            VIEW THE OLD SITE →
+        </a>
+
+    </section>
+
+</main>
+
+
+<footer>
+    <span>a_Pet_Turtle</span>
+    <span>SOURCE AVAILABLE ON GITHUB (SOON)</span>
+</footer>
+
 </body>
 </html>
