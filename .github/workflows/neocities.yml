@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Remove git metadata
+        run: rm -rf .git .github LICENSE README.md
       - name: Deploy to Neocities
         uses: bcomnes/deploy-to-neocities@v2
         with:
