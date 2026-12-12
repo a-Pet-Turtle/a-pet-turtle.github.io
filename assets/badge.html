@@ -21,6 +21,7 @@
       cursor: pointer;
       width: 100%;
       height: 100%;
+      padding: 18px;
     }
 
     .holo {
@@ -29,20 +30,30 @@
       height: 100%;
       border-radius: 12px;
       transform-style: preserve-3d;
+      transform-origin: center center;
       transition: transform 0.08s ease-out;
       box-shadow:
         0 20px 60px rgba(0,0,0,0.7),
         0 0 0 1px rgba(255,255,255,0.05);
-      overflow: hidden;
+      overflow: visible;
     }
 
     .holo-bg {
       position: absolute;
       inset: 0;
+      border-radius: inherit;
       background: linear-gradient(135deg, #0d1f15 0%, #0a1810 50%, #0d1f1a 100%);
     }
 
-    /* ── FIXED SHINE: use a circle so rotation never reveals a corner ── */
+    /* Shine is clipped to the card so it never reads like a square frame */
+    .holo-shine-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
     .holo-shine {
       position: absolute;
       /* make it a perfect square that covers the diagonal of the banner */
@@ -72,6 +83,7 @@
     .holo-lines {
       position: absolute;
       inset: 0;
+      border-radius: inherit;
       background: repeating-linear-gradient(
         0deg,
         transparent,
@@ -86,6 +98,8 @@
     .holo-stars {
       position: absolute;
       inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
       pointer-events: none;
       z-index: 1;
     }
@@ -195,7 +209,7 @@
   <div class="holo-wrap" id="holowrap">
     <div class="holo" id="holo">
       <div class="holo-bg"></div>
-      <div class="holo-shine" id="holoshine"></div>
+      <div class="holo-shine-clip"><div class="holo-shine" id="holoshine"></div></div>
       <div class="holo-lines"></div>
       <div class="holo-stars" id="holostars"></div>
       <div class="holo-content">

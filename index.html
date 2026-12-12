@@ -7,6 +7,8 @@
 
     <title>a_Pet_Turtle</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="main.js" defer></script>
 </head>
@@ -33,17 +35,29 @@
         <div class="hero-content">
             <span class="tag">YAYAYAYAYAYAYYAYAYAYAYAYAYYAYAYAYAYAYAYAYAYAYYAYAYAYAYAYAYAYAYYAYAY</span>
 
-            <iframe
-                src="./assets/badge.html"
-                width=100%
-                height=20%
-                style="border: none; margin-top: 40px;"
-                title="Hello, World!">
-            </iframe>
+            <div class="holo-badge" aria-label="a_Pet_Turtle banner">
+                <div class="holo-wrap" id="holowrap">
+                    <div class="holo" id="holo">
+                        <div class="holo-bg"></div>
+                        <div class="holo-shine-clip"><div class="holo-shine" id="holoshine"></div></div>
+                        <div class="holo-lines"></div>
+                        <div class="holo-stars" id="holostars"></div>
+                        <div class="holo-content">
+                            <div class="holo-turtle"><img src="./assets/logo.png" alt="Turtle Logo"></div>
+                            <div class="holo-text-group">
+                                <div class="holo-name">a<em>_Pet_</em>Turtle<span class="cursor"></span></div>
+                                <div class="holo-tagline">Programmer &amp; Maker Of Cool Stuff</div>
+                            </div>
+                        </div>
+                        <div class="holo-badge-label">a_pet_turtle.github.io and a-pet-turtle.neocities.org</div>
+                    </div>
+                </div>
+            </div>
 
             <p>
                 Hi! I like to code. A lot.<br>
-                So much so to the point where whever somebody sees me with a laptop, they just assume I'm coding. Even if I'm not! (I usually am though :)
+                So much so to the point where whever somebody sees me with a laptop, they just assume I'm coding. Even if I'm not! (I usually am though :)<br>
+                Also, have fun with the site! It's got all sorts of goodies and <i>Cool Stuff_</i>!
             </p>
 
             <a href="#projects" class="btn btn-yellow">
@@ -65,7 +79,7 @@
     <section id="projects">
 
         <div class="section-heading">
-            <span class="tag">Cool stuff_</span>
+            <a href="puzzles/index.html"><span class="tag">Cool stuff_</span></a>
             <h2>MY PROJECTS_</h2>
         </div>
 

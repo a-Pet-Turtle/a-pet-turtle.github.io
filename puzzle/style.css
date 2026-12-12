@@ -1,0 +1,228 @@
+/* Green phosphor CRT / "unstyled HTML" theme
+   - Monospace green on black, noticeable scanlines
+   - Headings same size as body, distinguished by # / ## / ### prefixes
+   - Links animate with >> sliding in from the side
+   - Page renders in line-by-line on load (line-mode browser feel)
+*/
+
+:root {
+  --bg: #0b0f0b;
+  --bg-soft: #101610;
+  --phosphor: #7cff7c;
+  --phosphor-dim: #4fb84f;
+  --phosphor-glow: rgba(124, 255, 124, 0.35);
+  --scanline: rgba(0, 0, 0, 0.28);
+  --font: "Courier New", Courier, "Lucida Console", monospace;
+  --size: 16px;
+  --line: 1.5;
+}
+
+/* Base: plain/unstyled structure, CRT colors */
+html {
+  background: var(--bg);
+  color: var(--phosphor);
+  font-family: var(--font);
+  font-size: var(--size);
+  line-height: var(--line);
+  text-shadow: 0 0 2px var(--phosphor-glow);
+}
+
+body {
+  margin: 1.25rem;
+  max-width: 80ch;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  position: relative;
+}
+
+/* Make "everything" the same size, styled differently */
+h1, h2, h3, h4, h5, h6,
+p, ul, ol, li, dl, dt, dd,
+blockquote, pre, code, kbd, samp,
+table, th, td, figcaption, label, legend,
+input, textarea, select, button {
+  font-size: 1rem;
+  font-family: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: normal;
+  margin: 1.25em 0 0.5em;
+}
+
+p, ul, ol, dl, blockquote, pre, table, hr {
+  margin: 0.75em 0;
+}
+
+ul, ol {
+  padding-left: 2ch;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--phosphor-dim);
+}
+
+code, pre, kbd, samp {
+  background: transparent;
+}
+
+pre {
+  white-space: pre-wrap;
+}
+
+blockquote {
+  margin-left: 2ch;
+  padding-left: 1ch;
+  border-left: 1px solid var(--phosphor-dim);
+  color: var(--phosphor);
+}
+
+/* Header markers: # ## ### ... */
+h1::before { content: "# "; color: var(--phosphor-dim); }
+h2::before { content: "## "; color: var(--phosphor-dim); }
+h3::before { content: "### "; color: var(--phosphor-dim); }
+h4::before { content: "#### "; color: var(--phosphor-dim); }
+h5::before { content: "##### "; color: var(--phosphor-dim); }
+h6::before { content: "###### "; color: var(--phosphor-dim); }
+
+/* Links: plain green, with >> sliding in from the side */
+a,
+a:visited {
+  color: var(--phosphor);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a::before {
+  content: ">>";
+  display: inline-block;
+  width: 0ch;
+  margin-right: 0ch;
+  overflow: hidden;
+  vertical-align: baseline;
+  color: var(--phosphor);
+  opacity: 0;
+  transform: translateX(-0.75ch);
+  transition:
+    width 0.18s steps(2, end),
+    margin-right 0.18s steps(2, end),
+    transform 0.18s ease-out,
+    opacity 0.12s ease-out;
+}
+
+a:hover::before,
+a:focus-visible::before {
+  width: 2ch;
+  margin-right: 0.5ch;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+a:hover,
+a:focus-visible {
+  background: rgba(124, 255, 124, 0.08);
+  outline: none;
+}
+
+/* Images/tables keep it simple */
+img {
+  max-width: 100%;
+  height: auto;
+  filter: grayscale(100%) brightness(0.9) sepia(100%) hue-rotate(70deg) saturate(300%);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid var(--phosphor-dim);
+  padding: 0.2em 0.6em;
+  text-align: left;
+  font-weight: normal;
+}
+
+th::before {
+  content: "* ";
+  color: var(--phosphor-dim);
+}
+
+/* CRT scanlines overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      var(--scanline) 2px,
+      var(--scanline) 4px
+    );
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+
+/* Line-mode "slow render" reveal on page open: a solid curtain slides down in steps */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  background: var(--bg);
+  border-bottom: 3px solid rgba(124, 255, 124, 0.22);
+  box-shadow: 0 0 12px rgba(124, 255, 124, 0.12);
+  transform: translateY(0);
+  animation: line-render 2.6s steps(26, end) forwards;
+}
+
+@keyframes line-render {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
+
+/* Subtle phosphor flicker */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.92; }
+  94% { opacity: 1; }
+  97% { opacity: 0.95; }
+  98% { opacity: 1; }
+}
+
+html {
+  animation: flicker 4s linear infinite;
+}
+
+/* Selection */
+::selection {
+  background: var(--phosphor);
+  color: var(--bg);
+}
+
+/* Form controls keep the terminal look */
+input, textarea, select, button {
+  background: var(--bg);
+  color: var(--phosphor);
+  border: 1px solid var(--phosphor-dim);
+  padding: 0.2em 0.4em;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: rgba(124, 255, 124, 0.12);
+}
